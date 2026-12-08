@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72.46 72.46">
+  <defs>
+    <clipPath id="playheadClip" transform="translate(-0.27 -0.27)">
+      <rect x="0.27" y="0.27" width="72.46" height="72.46" fill="none"/>
+    </clipPath>
+  </defs>
+  <title>Playhead</title>
+  <g clip-path="url(#playheadClip)">
+    <polygon points="71.34 36.23 0.5 0.81 0.5 71.66 71.34 36.23" fill="none" stroke="#fffff6" stroke-width="1"/>
+  </g>
+</svg>

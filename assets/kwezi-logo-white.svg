@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 922 180">
+  <title>KWEZI</title>
+  <!-- K -->
+  <path d="M0,0 H48 V76 L118,0 H176 L98,84 L182,180 H121 L62,110 L48,125 V180 H0 Z" fill="#fffff6"/>
+  <!-- W -->
+  <path d="M210,0 H259 L287,118 H288 L322,0 H366 L400,118 H401 L429,0 H478 L428,180 H378 L344,64 H343 L309,180 H260 Z" fill="#fffff6"/>
+  <!-- E -->
+  <path d="M518,0 H656 V36 H566 V71 H646 V106 H566 V144 H659 V180 H518 Z" fill="#fffff6"/>
+  <!-- Z -->
+  <path d="M694,0 H838 V33 L752,144 H840 V180 H690 V147 L776,36 H694 Z" fill="#fffff6"/>
+  <!-- I -->
+  <path d="M874,0 H922 V180 H874 Z" fill="#fffff6"/>
+</svg>
