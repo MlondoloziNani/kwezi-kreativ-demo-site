@@ -2324,13 +2324,8 @@
         bgLayer.style.backgroundImage = `url('${thumb.url}')`;
       }
 
-      if (page.localShowreel) {
-        bgLayer.innerHTML = `
-          <video autoplay muted loop playsinline poster="${thumb ? thumb.url : ""}">
-            <source src="${page.localShowreel}" type="video/mp4">
-          </video>
-        `;
-      } else {
+      const mountVimeoBg = () => {
+        if (!page.showreelVimeo) return;
         const bgSrc = `https://player.vimeo.com/video/${page.showreelVimeo}?background=1&autoplay=1&loop=1&muted=1&autopause=0&controls=0&title=0&byline=0&portrait=0&badge=0&vimeo_logo=0&app_id=122963`;
         bgLayer.innerHTML = `
           <iframe
@@ -2340,6 +2335,29 @@
             title="Kwezi Kreativ Showreel Background"
           ></iframe>
         `;
+      };
+
+      if (page.localShowreel) {
+        bgLayer.innerHTML = `
+          <video autoplay muted loop playsinline preload="auto" poster="${thumb ? thumb.url : ""}">
+            <source src="${page.localShowreel}" type="video/mp4">
+          </video>
+        `;
+        const videoEl = bgLayer.querySelector("video");
+        const sourceEl = bgLayer.querySelector("source");
+        if (videoEl) {
+          videoEl.muted = true;
+          videoEl.addEventListener("error", mountVimeoBg, { once: true });
+          const playPromise = videoEl.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {});
+          }
+        }
+        if (sourceEl) {
+          sourceEl.addEventListener("error", mountVimeoBg, { once: true });
+        }
+      } else {
+        mountVimeoBg();
       }
 
       appEl.insertBefore(bgLayer, appEl.firstChild);
