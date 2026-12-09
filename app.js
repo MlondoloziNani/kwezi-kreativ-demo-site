@@ -65,7 +65,7 @@
       date: "Nov 2022",
     },
 
-    /* --- NARRATIVE, DOCUMENTARIES & TRAILERS (5) --- */
+    /* --- NARRATIVE & DOCUMENTARIES (4) --- */
     {
       slug: "making-of-isitimela-sabantu-anthem",
       category: "narrative",
@@ -106,18 +106,8 @@
       duration: "00:59",
       date: "Jul 2023",
     },
-    {
-      slug: "sjava-isibuko-album-trailer",
-      category: "narrative",
-      title: "Sjava",
-      subtitle: "Isibuko (Album Trailer)",
-      vimeo: "795260805",
-      vimeothumbnail: "https://i.vimeocdn.com/video/1601725537-f0dc9dad3ec07d31d8f041f398e78897a8c0fc68282fb615cde17622959d5a48-d_640x360?&r=pad&region=us",
-      duration: "00:56",
-      date: "Feb 2023",
-    },
 
-    /* --- COMMERCIALS & BRAND FILMS (16) --- */
+    /* --- COMMERCIALS, BRAND FILMS & ALBUM TRAILERS (17) --- */
     {
       slug: "prasa-x-sjava-back-to-school",
       category: "commercials",
@@ -177,6 +167,16 @@
       vimeothumbnail: "https://i.vimeocdn.com/video/1744070689-9704bf2c7ba68385231a586a686d2b742b58c637c44661bd5698f3002e5ec044-d_640x360?&r=pad&region=us",
       duration: "00:40",
       date: "Oct 2023",
+    },
+    {
+      slug: "sjava-isibuko-album-trailer",
+      category: "commercials",
+      title: "Sjava",
+      subtitle: "Isibuko (Album Trailer)",
+      vimeo: "795260805",
+      vimeothumbnail: "https://i.vimeocdn.com/video/1601725537-f0dc9dad3ec07d31d8f041f398e78897a8c0fc68282fb615cde17622959d5a48-d_640x360?&r=pad&region=us",
+      duration: "00:56",
+      date: "Feb 2023",
     },
     {
       slug: "bathu-switch1120-promo",
