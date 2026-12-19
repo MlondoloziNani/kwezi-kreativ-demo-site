@@ -81,6 +81,7 @@
       category: "narrative",
       title: "iNkanyezi NeZinkanyezi",
       subtitle: "The Making Of (Official Documentary)",
+      localVideo: "assets/videos/making-of-inkanyezi-nezinkanyezi.mp4",
       youtube: "NwtZzqD3zbw",
       youtubeEmbedDisabled: true,
       externalUrl: "https://www.youtube.com/watch?v=NwtZzqD3zbw",
@@ -1302,7 +1303,7 @@
     syncHeight();
 
     if (isVideo) {
-      if (page.youtube && page.youtubeEmbedDisabled) {
+      function renderExternalScreeningStage() {
         const watchUrl = page.externalUrl || `https://www.youtube.com/watch?v=${page.youtube}`;
         stageEl.innerHTML = `
           <div class="player">
@@ -1325,6 +1326,10 @@
             </div>
           </div>
         `;
+      }
+
+      if (!page.localVideo && page.youtube && page.youtubeEmbedDisabled) {
+        renderExternalScreeningStage();
         return {
           destroy() {
             cleanups.forEach((fn) => fn());
@@ -1349,7 +1354,7 @@
           : "";
 
       const mediaHtml = page.localVideo
-        ? `<video id="kweziNativeVideo" autoplay playsinline poster="${page.vimeothumbnail || ""}">
+        ? `<video id="kweziNativeVideo" autoplay playsinline preload="metadata" poster="${page.vimeothumbnail || ""}">
              <source src="${page.localVideo}" type="video/mp4">
            </video>`
         : page.youtube
@@ -1586,6 +1591,15 @@
       }
 
       if (nativeVideo) {
+        const fallbackOnMediaError = () => {
+          if (destroyed) return;
+          if (page.youtube && page.youtubeEmbedDisabled) {
+            renderExternalScreeningStage();
+          }
+        };
+        const nativeSource = nativeVideo.querySelector("source");
+        nativeVideo.addEventListener("error", fallbackOnMediaError, { once: true });
+        if (nativeSource) nativeSource.addEventListener("error", fallbackOnMediaError, { once: true });
         nativeVideo.addEventListener("loadedmetadata", () => syncTimeUi(0, nativeVideo.duration));
         nativeVideo.addEventListener("timeupdate", () => syncTimeUi(nativeVideo.currentTime, nativeVideo.duration));
         nativeVideo.addEventListener("play", () => {
