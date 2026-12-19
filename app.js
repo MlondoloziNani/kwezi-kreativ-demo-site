@@ -82,6 +82,8 @@
       title: "iNkanyezi NeZinkanyezi",
       subtitle: "The Making Of (Official Documentary)",
       youtube: "NwtZzqD3zbw",
+      youtubeEmbedDisabled: true,
+      externalUrl: "https://www.youtube.com/watch?v=NwtZzqD3zbw",
       vimeothumbnail: "https://i.ytimg.com/vi/NwtZzqD3zbw/maxresdefault.jpg",
       duration: "1:05:06",
       date: "May 2026",
@@ -932,6 +934,8 @@
       subtitle: f.subtitle,
       vimeo: f.vimeo || null,
       youtube: f.youtube || null,
+      youtubeEmbedDisabled: Boolean(f.youtubeEmbedDisabled),
+      externalUrl: f.externalUrl || null,
       localVideo: f.localVideo || null,
       vimeothumbnail: f.vimeothumbnail,
       duration: f.duration,
@@ -1298,6 +1302,36 @@
     syncHeight();
 
     if (isVideo) {
+      if (page.youtube && page.youtubeEmbedDisabled) {
+        const watchUrl = page.externalUrl || `https://www.youtube.com/watch?v=${page.youtube}`;
+        stageEl.innerHTML = `
+          <div class="player">
+            <div class="kwezi-cinema-shell kwezi-external-stage">
+              <div class="kwezi-external-bg" style="background-image: url('${page.vimeothumbnail || ""}')"></div>
+              <div class="kwezi-external-content">
+                <div class="kwezi-external-eyebrow">${page.date ? `${page.date} &middot; ` : ""}${page.duration || "YouTube"}</div>
+                <h1 class="kwezi-external-title">${page.title || ""}</h1>
+                ${page.subtitle ? `<p class="kwezi-external-sub">${page.subtitle}</p>` : ""}
+                <div class="kwezi-external-actions">
+                  <a class="kwezi-external-cta" href="${watchUrl}" target="_blank" rel="noopener noreferrer">
+                    <svg class="kwezi-external-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/>
+                    </svg>
+                    <span>Watch on YouTube</span>
+                  </a>
+                  <a class="kwezi-external-back" href="${backHref}">Back to Documentaries</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return {
+          destroy() {
+            cleanups.forEach((fn) => fn());
+          },
+        };
+      }
+
       function formatTime(secs) {
         const s = Math.max(0, Math.floor(secs || 0));
         const h = Math.floor(s / 3600);
