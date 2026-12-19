@@ -65,7 +65,7 @@
       date: "Nov 2022",
     },
 
-    /* --- NARRATIVE & DOCUMENTARIES (2) --- */
+    /* --- NARRATIVE & DOCUMENTARIES (3) --- */
     {
       slug: "making-of-isitimela-sabantu-anthem",
       category: "narrative",
@@ -75,6 +75,16 @@
       vimeothumbnail: "https://i.vimeocdn.com/video/2224503463-502e02f47f2f5503bebd8b6a3124ebe4973219613c800372fdb955c14ce18718-d_640x360?&r=pad&region=us",
       duration: "05:01",
       date: "Nov 2026",
+    },
+    {
+      slug: "making-of-inkanyezi-nezinkanyezi-documentary",
+      category: "narrative",
+      title: "iNkanyezi NeZinkanyezi",
+      subtitle: "The Making Of (Official Documentary)",
+      youtube: "NwtZzqD3zbw",
+      vimeothumbnail: "https://i.ytimg.com/vi/NwtZzqD3zbw/maxresdefault.jpg",
+      duration: "1:05:06",
+      date: "May 2026",
     },
     {
       slug: "the-evolution-of-sjava",
@@ -437,6 +447,7 @@
     "/film/kwezi-kreativ-showreel",
     "/film/making-of-isitimela-sabantu-anthem",
     "/film/prasa-x-sjava-back-to-school",
+    "/film/making-of-inkanyezi-nezinkanyezi-documentary",
     "/film/inkanyezi-nezinkanyezi-trailer",
     "/film/prasa-x-sjava-isitimela-sabantu",
     "/film/khosi-nkosi-nostalgia",
@@ -909,7 +920,7 @@
     },
   };
 
-  // Register all 38 films into CONTENT_STATE by normalized route key
+  // Register all films into CONTENT_STATE by normalized route key
   FILMS_CATALOG.forEach((f) => {
     const key = `/film/${f.slug}`;
     CONTENT_STATE[key] = {
@@ -919,7 +930,8 @@
       category: f.category,
       title: f.title,
       subtitle: f.subtitle,
-      vimeo: f.vimeo,
+      vimeo: f.vimeo || null,
+      youtube: f.youtube || null,
       localVideo: f.localVideo || null,
       vimeothumbnail: f.vimeothumbnail,
       duration: f.duration,
@@ -1217,11 +1229,32 @@
     };
   }
 
+  /* Lazy-load YouTube IFrame Player API only when a YouTube film is opened */
+  let ytApiPromise = null;
+  function loadYouTubeApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (ytApiPromise) return ytApiPromise;
+    ytApiPromise = new Promise((resolve) => {
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prevReady === "function") prevReady();
+        resolve(window.YT);
+      };
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        s.async = true;
+        document.head.appendChild(s);
+      }
+    });
+    return ytApiPromise;
+  }
+
   /* ========================================================================
-     5. PROJECT VIEW — VIMEO THEATRE & WRAP-AROUND FILMSTRIP (Project.vue)
+     5. PROJECT VIEW — VIMEO / YOUTUBE THEATRE & WRAP-AROUND FILMSTRIP
      ======================================================================== */
   function mountProjectView(mainEl, page) {
-    const isVideo = Boolean(page.vimeo);
+    const isVideo = Boolean(page.vimeo || page.localVideo || page.youtube);
     const backHref = isVideo ? lastFilmBackHash || "#/film" : page.parent || "#/photo";
     mainEl.className = isVideo ? "view-project invert" : "view-project";
 
@@ -1267,15 +1300,33 @@
     if (isVideo) {
       function formatTime(secs) {
         const s = Math.max(0, Math.floor(secs || 0));
-        const m = Math.floor(s / 60);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
         const r = s % 60;
+        if (h > 0) {
+          return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+        }
         return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
       }
+
+      const ytOrigin =
+        window.location && window.location.origin && window.location.origin !== "null"
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : "";
 
       const mediaHtml = page.localVideo
         ? `<video id="kweziNativeVideo" autoplay playsinline poster="${page.vimeothumbnail || ""}">
              <source src="${page.localVideo}" type="video/mp4">
            </video>`
+        : page.youtube
+        ? `<iframe
+             id="kweziYoutubeFrame"
+             src="https://www.youtube.com/embed/${page.youtube}?autoplay=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&enablejsapi=1${ytOrigin}"
+             referrerpolicy="strict-origin-when-cross-origin"
+             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+             allowfullscreen
+             title="${page.title} — ${page.subtitle || ""}"
+           ></iframe>`
         : `<iframe
              id="kweziVimeoFrame"
              src="https://player.vimeo.com/video/${page.vimeo}?controls=0&autoplay=1&loop=0&outro=nothing&title=0&byline=0&portrait=0&badge=0&vimeo_logo=0&pip=0&speed=0&cc=0&transcript=0&playsinline=1&app_id=122963"
@@ -1349,7 +1400,11 @@
       let currentTime = 0;
       let hideTimer = null;
       let vimeoPlayer = null;
+      let ytPlayer = null;
+      let ytTimer = null;
+      let destroyed = false;
       const nativeVideo = stageEl.querySelector("#kweziNativeVideo");
+      const youtubeFrame = stageEl.querySelector("#kweziYoutubeFrame");
 
       function setEndedState(ended) {
         isEnded = Boolean(ended);
@@ -1365,6 +1420,9 @@
         if (nativeVideo) {
           nativeVideo.currentTime = 0;
           nativeVideo.play().catch(() => {});
+        } else if (ytPlayer && typeof ytPlayer.seekTo === "function") {
+          ytPlayer.seekTo(0, true);
+          ytPlayer.playVideo();
         } else if (vimeoPlayer) {
           vimeoPlayer
             .setCurrentTime(0)
@@ -1418,6 +1476,9 @@
         if (nativeVideo) {
           if (nativeVideo.paused) nativeVideo.play().catch(() => {});
           else nativeVideo.pause();
+        } else if (ytPlayer && typeof ytPlayer.playVideo === "function") {
+          if (isPaused) ytPlayer.playVideo();
+          else ytPlayer.pauseVideo();
         } else if (vimeoPlayer) {
           if (isPaused) vimeoPlayer.play().catch(() => {});
           else vimeoPlayer.pause().catch(() => {});
@@ -1432,6 +1493,8 @@
         syncTimeUi(target, duration);
         if (nativeVideo) {
           nativeVideo.currentTime = target;
+        } else if (ytPlayer && typeof ytPlayer.seekTo === "function") {
+          ytPlayer.seekTo(target, true);
         } else if (vimeoPlayer) {
           vimeoPlayer.setCurrentTime(target).catch(() => {});
         }
@@ -1449,6 +1512,12 @@
         if (nativeVideo) {
           nativeVideo.muted = nextMuted;
           if (!nextMuted) nativeVideo.volume = nextVol;
+        } else if (ytPlayer && typeof ytPlayer.mute === "function") {
+          if (nextMuted) ytPlayer.mute();
+          else {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(Math.round(nextVol * 100));
+          }
         } else if (vimeoPlayer) {
           vimeoPlayer.setMuted(nextMuted).catch(() => {});
           if (!nextMuted) vimeoPlayer.setVolume(nextVol).catch(() => {});
@@ -1461,6 +1530,12 @@
         if (nativeVideo) {
           nativeVideo.muted = v === 0;
           nativeVideo.volume = v;
+        } else if (ytPlayer && typeof ytPlayer.setVolume === "function") {
+          if (v === 0) ytPlayer.mute();
+          else {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(Math.round(v * 100));
+          }
         } else if (vimeoPlayer) {
           vimeoPlayer.setMuted(v === 0).catch(() => {});
           vimeoPlayer.setVolume(v).catch(() => {});
@@ -1485,6 +1560,50 @@
         nativeVideo.addEventListener("pause", () => syncPlayUi(true));
         nativeVideo.addEventListener("ended", () => setEndedState(true));
         nativeVideo.play().catch(() => syncPlayUi(true));
+      } else if (youtubeFrame) {
+        loadYouTubeApi().then((YT) => {
+          if (destroyed || !stageEl.contains(youtubeFrame)) return;
+          ytPlayer = new YT.Player(youtubeFrame, {
+            events: {
+              onReady: (ev) => {
+                if (destroyed) return;
+                const dur = ev.target.getDuration ? ev.target.getDuration() : 0;
+                if (dur > 0) syncTimeUi(0, dur);
+                try {
+                  ev.target.playVideo();
+                } catch (_) {
+                  syncPlayUi(true);
+                }
+                ytTimer = setInterval(() => {
+                  if (destroyed || !ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+                  const cur = ytPlayer.getCurrentTime() || 0;
+                  const total = ytPlayer.getDuration ? ytPlayer.getDuration() : duration;
+                  syncTimeUi(cur, total);
+                  if (!isEnded && total > 2 && cur >= total - 0.5) {
+                    ytPlayer.pauseVideo();
+                    ytPlayer.seekTo(0, true);
+                    setEndedState(true);
+                  }
+                }, 250);
+              },
+              onStateChange: (ev) => {
+                if (destroyed) return;
+                if (ev.data === YT.PlayerState.PLAYING) {
+                  setEndedState(false);
+                  syncPlayUi(false);
+                } else if (ev.data === YT.PlayerState.PAUSED) {
+                  syncPlayUi(true);
+                } else if (ev.data === YT.PlayerState.ENDED) {
+                  try {
+                    ev.target.pauseVideo();
+                    ev.target.seekTo(0, true);
+                  } catch (_) {}
+                  setEndedState(true);
+                }
+              },
+            },
+          });
+        });
       } else if (window.Vimeo && window.Vimeo.Player) {
         const iframe = stageEl.querySelector("#kweziVimeoFrame");
         vimeoPlayer = new window.Vimeo.Player(iframe);
@@ -1601,7 +1720,14 @@
 
       return {
         destroy() {
+          destroyed = true;
           if (hideTimer) clearTimeout(hideTimer);
+          if (ytTimer) clearInterval(ytTimer);
+          if (ytPlayer && typeof ytPlayer.destroy === "function") {
+            try {
+              ytPlayer.destroy();
+            } catch (_) {}
+          }
           if (vimeoPlayer && typeof vimeoPlayer.destroy === "function") {
             vimeoPlayer.destroy().catch(() => {});
           }
