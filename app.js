@@ -1459,7 +1459,8 @@
         const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
         scrubFill.style.width = `${pct}%`;
         scrubber.setAttribute("aria-valuenow", String(Math.round(pct)));
-        timeEl.textContent = `${formatTime(currentTime)} / ${formatTime(duration)}`;
+        const durLabel = duration > 0 ? formatTime(duration) : (page.duration || "00:00");
+        timeEl.textContent = `${formatTime(currentTime)} / ${durLabel}`;
       }
 
       function syncMuteUi(muted, vol) {
