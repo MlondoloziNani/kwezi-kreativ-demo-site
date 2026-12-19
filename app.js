@@ -65,7 +65,7 @@
       date: "Nov 2022",
     },
 
-    /* --- NARRATIVE & DOCUMENTARIES (4) --- */
+    /* --- NARRATIVE & DOCUMENTARIES (2) --- */
     {
       slug: "making-of-isitimela-sabantu-anthem",
       category: "narrative",
@@ -75,26 +75,6 @@
       vimeothumbnail: "https://i.vimeocdn.com/video/2224503463-502e02f47f2f5503bebd8b6a3124ebe4973219613c800372fdb955c14ce18718-d_640x360?&r=pad&region=us",
       duration: "05:01",
       date: "Nov 2026",
-    },
-    {
-      slug: "inkanyezi-nezinkanyezi-trailer",
-      category: "narrative",
-      title: "Inkanyezi Nezinkanyezi",
-      subtitle: "Short Film Trailer",
-      vimeo: "1158542257",
-      vimeothumbnail: "https://i.vimeocdn.com/video/2148967334-6b2c8c9cb0d639db3c2e7b85a408e0122e4255085430a0ea757301ae2db4333e-d_640x360?&r=pad&region=us",
-      duration: "01:56",
-      date: "Jan 2026",
-    },
-    {
-      slug: "ubhoko-film-intro",
-      category: "narrative",
-      title: "Ubhoko",
-      subtitle: "Film Intro",
-      vimeo: "891395513",
-      vimeothumbnail: "https://i.vimeocdn.com/video/1764050607-520abc616fc97c14c42248817940187cbd57d49d4d388bddde413779a1355dca-d_640x360?&r=pad&region=us",
-      duration: "01:25",
-      date: "Dec 2023",
     },
     {
       slug: "the-evolution-of-sjava",
@@ -107,7 +87,7 @@
       date: "Jul 2023",
     },
 
-    /* --- COMMERCIALS, BRAND FILMS & ALBUM TRAILERS (17) --- */
+    /* --- COMMERCIALS, BRAND FILMS & TRAILERS (18) --- */
     {
       slug: "prasa-x-sjava-back-to-school",
       category: "commercials",
@@ -117,6 +97,16 @@
       vimeothumbnail: "https://i.vimeocdn.com/video/2217443527-2757d25ad29f9b771d647347175bc77eda3437f4fcb327f9d2a0753680bfc4a2-d_640x360?&r=pad&region=us",
       duration: "01:23",
       date: "Oct 2026",
+    },
+    {
+      slug: "inkanyezi-nezinkanyezi-trailer",
+      category: "commercials",
+      title: "Inkanyezi Nezinkanyezi",
+      subtitle: "Short Film Trailer",
+      vimeo: "1158542257",
+      vimeothumbnail: "https://i.vimeocdn.com/video/2148967334-6b2c8c9cb0d639db3c2e7b85a408e0122e4255085430a0ea757301ae2db4333e-d_640x360?&r=pad&region=us",
+      duration: "01:56",
+      date: "Jan 2026",
     },
     {
       slug: "prasa-x-sjava-isitimela-sabantu",
@@ -321,7 +311,7 @@
       date: "Feb 2023",
     },
 
-    /* --- MUSIC VIDEOS (11) --- */
+    /* --- MUSIC VIDEOS (12) --- */
     {
       slug: "kelvin-momo-muziqal-chef-bo-gogo",
       category: "music-videos",
@@ -371,6 +361,16 @@
       vimeothumbnail: "https://i.vimeocdn.com/video/1807014773-70a1860c3477f9a15190a6b2068d9c23a1a05a61eb066b3c9dbae3b1ca723435-d_640x360?&r=pad&region=us",
       duration: "05:25",
       date: "Mar 2024",
+    },
+    {
+      slug: "ubhoko-film-intro",
+      category: "music-videos",
+      title: "Ubhoko",
+      subtitle: "Film Intro",
+      vimeo: "891395513",
+      vimeothumbnail: "https://i.vimeocdn.com/video/1764050607-520abc616fc97c14c42248817940187cbd57d49d4d388bddde413779a1355dca-d_640x360?&r=pad&region=us",
+      duration: "01:25",
+      date: "Dec 2023",
     },
     {
       slug: "sjava-umcebo",
