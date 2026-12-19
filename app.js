@@ -87,7 +87,7 @@
       date: "Jul 2023",
     },
 
-    /* --- COMMERCIALS, BRAND FILMS & TRAILERS (18) --- */
+    /* --- COMMERCIALS, BRAND FILMS & TRAILERS (22) --- */
     {
       slug: "prasa-x-sjava-back-to-school",
       category: "commercials",
@@ -119,6 +119,16 @@
       date: "Dec 2025",
     },
     {
+      slug: "khosi-nkosi-nostalgia",
+      category: "commercials",
+      title: "Khosi Nkosi",
+      subtitle: "Nostalgia (Fashion Film)",
+      vimeo: "1124847345",
+      vimeothumbnail: "https://i.vimeocdn.com/video/2066839873-8e4a1b79dd433a2fd2187f979992589b19c8591ddf182eedccc8d215f5f0c505-d_640x360?&r=pad&region=us",
+      duration: "01:00",
+      date: "Oct 2025",
+    },
+    {
       slug: "african-bank-umgidi",
       category: "commercials",
       title: "African Bank",
@@ -127,6 +137,26 @@
       vimeothumbnail: "https://i.vimeocdn.com/video/2025492437-3ef9808282556585a7923a1c0635f18a7f1935fe50ecd58f0397271c361f5292-d_640x360?&r=pad&region=us",
       duration: "01:30",
       date: "Jun 2025",
+    },
+    {
+      slug: "african-bank-x-khosi-nkosi-africa-to-the-world",
+      category: "commercials",
+      title: "African Bank x Khosi Nkosi",
+      subtitle: "Africa to the World",
+      vimeo: "1092415415",
+      vimeothumbnail: "https://i.vimeocdn.com/video/2025488642-f1c21c8eb03a7905810ccfc7b76320432b06c86c529f6d8c119e6490cab8f2b5-d_640x360?&r=pad&region=us",
+      duration: "01:25",
+      date: "Jun 2025",
+    },
+    {
+      slug: "african-bank-x-khosi-nkosi-legacy",
+      category: "commercials",
+      title: "African Bank x Khosi Nkosi",
+      subtitle: "Legacy Fashion Film",
+      vimeo: "1066874108",
+      vimeothumbnail: "https://i.vimeocdn.com/video/1994681259-bf7c7b73ec7df71835f68bc049a13f0c9e543fab27a91c0cb136e13d91982b0f-d_640x360?&r=pad&region=us",
+      duration: "01:27",
+      date: "Mar 2025",
     },
     {
       slug: "mustang-x-kwenzo-global-gallop",
@@ -166,6 +196,16 @@
       vimeo: "795260805",
       vimeothumbnail: "https://i.vimeocdn.com/video/1601725537-f0dc9dad3ec07d31d8f041f398e78897a8c0fc68282fb615cde17622959d5a48-d_640x360?&r=pad&region=us",
       duration: "00:56",
+      date: "Feb 2023",
+    },
+    {
+      slug: "galxboy-ska-nyatsa",
+      category: "commercials",
+      title: "GalxBoy",
+      subtitle: "Ska Nyatsa",
+      vimeo: "795030731",
+      vimeothumbnail: "https://i.vimeocdn.com/video/1601147767-74f92cc556de1b6d7bdcc48d711ed336a61983f95a70fe31990086714bddaba9-d_640x360?&r=pad&region=us",
+      duration: "00:36",
       date: "Feb 2023",
     },
     {
@@ -267,48 +307,6 @@
       vimeothumbnail: "https://i.vimeocdn.com/video/1468481752-327fc8fc197879288c3e56931d298d2b3234d08aa0e278deaa4a34060ed22434-d_640x360?&r=pad&region=us",
       duration: "00:09",
       date: "Jul 2022",
-    },
-
-    /* --- FASHION FILMS (4) --- */
-    {
-      slug: "khosi-nkosi-nostalgia",
-      category: "fashion",
-      title: "Khosi Nkosi",
-      subtitle: "Nostalgia (Fashion Film)",
-      vimeo: "1124847345",
-      vimeothumbnail: "https://i.vimeocdn.com/video/2066839873-8e4a1b79dd433a2fd2187f979992589b19c8591ddf182eedccc8d215f5f0c505-d_640x360?&r=pad&region=us",
-      duration: "01:00",
-      date: "Oct 2025",
-    },
-    {
-      slug: "african-bank-x-khosi-nkosi-africa-to-the-world",
-      category: "fashion",
-      title: "African Bank x Khosi Nkosi",
-      subtitle: "Africa to the World",
-      vimeo: "1092415415",
-      vimeothumbnail: "https://i.vimeocdn.com/video/2025488642-f1c21c8eb03a7905810ccfc7b76320432b06c86c529f6d8c119e6490cab8f2b5-d_640x360?&r=pad&region=us",
-      duration: "01:25",
-      date: "Jun 2025",
-    },
-    {
-      slug: "african-bank-x-khosi-nkosi-legacy",
-      category: "fashion",
-      title: "African Bank x Khosi Nkosi",
-      subtitle: "Legacy Fashion Film",
-      vimeo: "1066874108",
-      vimeothumbnail: "https://i.vimeocdn.com/video/1994681259-bf7c7b73ec7df71835f68bc049a13f0c9e543fab27a91c0cb136e13d91982b0f-d_640x360?&r=pad&region=us",
-      duration: "01:27",
-      date: "Mar 2025",
-    },
-    {
-      slug: "galxboy-ska-nyatsa",
-      category: "fashion",
-      title: "GalxBoy",
-      subtitle: "Ska Nyatsa",
-      vimeo: "795030731",
-      vimeothumbnail: "https://i.vimeocdn.com/video/1601147767-74f92cc556de1b6d7bdcc48d711ed336a61983f95a70fe31990086714bddaba9-d_640x360?&r=pad&region=us",
-      duration: "00:36",
-      date: "Feb 2023",
     },
 
     /* --- MUSIC VIDEOS (12) --- */
