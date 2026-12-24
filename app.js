@@ -502,7 +502,7 @@
       navigation: [
         { url: "#/film", title: "Film", match: "/film" },
         { url: "#/photo", title: "Photo", match: "/photo" },
-        { url: "#/info", title: "Info", match: "/info" },
+        { url: "#/about", title: "About", match: "/about" },
       ],
       footer: `
         <div class="footer-social" aria-label="Kwezi Kreativ contact links">
@@ -840,17 +840,22 @@
       },
     },
 
-    "/info": {
+    "/about": {
       _loaded: true,
-      url: "#/info",
-      title: "Info",
+      url: "#/about",
+      title: "About",
       thumbnail: "bg",
       files: {
         bg: { url: "assets/kwezi-info-bg.jpg", width: 1920, height: 1080, ratio: 56.25 },
       },
       text: `
+        <section class="info-section info-bio-section" aria-labelledby="aboutBioHeading">
+          <h1 class="info-eyebrow" id="aboutBioHeading">About Kwezi Kreativ</h1>
+          <p class="info-bio-lead">Fede! Straight from the ekasi, Kwezi Kreativ is a bespoke film production company specialising in commercials, music videos, documentaries and content creation led by visionary film director, Luthando Sigubudu. We aim at producing ground-breaking, unconventional, edgy and thought provoking visual work for daring artists, brands and those who simply love telling beautiful stories through visuals.</p>
+          <p class="info-bio-copy">Our visual style aims at changing narratives or perspective of the viewer regarding certain topics while bringing overall entertainment.</p>
+        </section>
         <section class="info-section info-team-section" aria-labelledby="infoTeamHeading">
-          <h1 class="info-eyebrow" id="infoTeamHeading">The People Behind Kwezi Kreativ</h1>
+          <h2 class="info-eyebrow" id="infoTeamHeading">The People Behind Kwezi Kreativ</h2>
           <div class="info-team-grid">
             <article class="info-team-member">
               <div class="info-member-photo">
@@ -1384,8 +1389,11 @@
 
       stageEl.innerHTML = `
         <div class="player">
-          <div class="kwezi-cinema-shell" id="kweziCinemaShell">
+          <div class="kwezi-cinema-shell is-buffering" id="kweziCinemaShell">
             ${mediaHtml}
+            <div class="kwezi-cinema-loader" id="kweziCinemaLoader" aria-hidden="true">
+              ${renderKweziLogoSvg("kweziCinemaLoaderRing")}
+            </div>
             <div class="kwezi-cinema-hit" id="kweziCinemaHit" aria-label="Toggle playback">
               <span class="kwezi-cinema-center-play" aria-hidden="true"></span>
             </div>
@@ -1590,9 +1598,22 @@
         }
       }
 
+      let bufferCapTimer = setTimeout(() => {
+        if (!destroyed) setBufferingState(false);
+      }, 3500);
+
+      function setBufferingState(buffering) {
+        if (!buffering && bufferCapTimer) {
+          clearTimeout(bufferCapTimer);
+          bufferCapTimer = null;
+        }
+        shell.classList.toggle("is-buffering", Boolean(buffering));
+      }
+
       if (nativeVideo) {
         const fallbackOnMediaError = () => {
           if (destroyed) return;
+          setBufferingState(false);
           if (page.youtube && page.youtubeEmbedDisabled) {
             renderExternalScreeningStage();
           }
@@ -1600,15 +1621,31 @@
         const nativeSource = nativeVideo.querySelector("source");
         nativeVideo.addEventListener("error", fallbackOnMediaError, { once: true });
         if (nativeSource) nativeSource.addEventListener("error", fallbackOnMediaError, { once: true });
+        nativeVideo.addEventListener("loadstart", () => setBufferingState(true));
+        nativeVideo.addEventListener("waiting", () => setBufferingState(true));
+        nativeVideo.addEventListener("seeking", () => setBufferingState(true));
+        nativeVideo.addEventListener("canplay", () => setBufferingState(false));
+        nativeVideo.addEventListener("seeked", () => setBufferingState(false));
         nativeVideo.addEventListener("loadedmetadata", () => syncTimeUi(0, nativeVideo.duration));
         nativeVideo.addEventListener("timeupdate", () => syncTimeUi(nativeVideo.currentTime, nativeVideo.duration));
         nativeVideo.addEventListener("play", () => {
+          setBufferingState(false);
           setEndedState(false);
           syncPlayUi(false);
         });
-        nativeVideo.addEventListener("pause", () => syncPlayUi(true));
-        nativeVideo.addEventListener("ended", () => setEndedState(true));
-        nativeVideo.play().catch(() => syncPlayUi(true));
+        nativeVideo.addEventListener("playing", () => setBufferingState(false));
+        nativeVideo.addEventListener("pause", () => {
+          setBufferingState(false);
+          syncPlayUi(true);
+        });
+        nativeVideo.addEventListener("ended", () => {
+          setBufferingState(false);
+          setEndedState(true);
+        });
+        nativeVideo.play().catch(() => {
+          setBufferingState(false);
+          syncPlayUi(true);
+        });
       } else if (youtubeFrame) {
         loadYouTubeApi().then((YT) => {
           if (destroyed || !stageEl.contains(youtubeFrame)) return;
@@ -1616,6 +1653,7 @@
             events: {
               onReady: (ev) => {
                 if (destroyed) return;
+                setBufferingState(false);
                 const dur = ev.target.getDuration ? ev.target.getDuration() : 0;
                 if (dur > 0) syncTimeUi(0, dur);
                 try {
@@ -1637,12 +1675,17 @@
               },
               onStateChange: (ev) => {
                 if (destroyed) return;
-                if (ev.data === YT.PlayerState.PLAYING) {
+                if (ev.data === YT.PlayerState.BUFFERING) {
+                  setBufferingState(true);
+                } else if (ev.data === YT.PlayerState.PLAYING) {
+                  setBufferingState(false);
                   setEndedState(false);
                   syncPlayUi(false);
                 } else if (ev.data === YT.PlayerState.PAUSED) {
+                  setBufferingState(false);
                   syncPlayUi(true);
                 } else if (ev.data === YT.PlayerState.ENDED) {
+                  setBufferingState(false);
                   try {
                     ev.target.pauseVideo();
                     ev.target.seekTo(0, true);
@@ -1657,18 +1700,27 @@
         const iframe = stageEl.querySelector("#kweziVimeoFrame");
         vimeoPlayer = new window.Vimeo.Player(iframe);
         vimeoPlayer.getDuration().then((d) => syncTimeUi(0, d)).catch(() => {});
+        vimeoPlayer.on("loaded", () => setBufferingState(false));
+        vimeoPlayer.on("bufferstart", () => setBufferingState(true));
+        vimeoPlayer.on("bufferend", () => setBufferingState(false));
         vimeoPlayer.on("play", () => {
+          setBufferingState(false);
           setEndedState(false);
           syncPlayUi(false);
         });
-        vimeoPlayer.on("pause", () => syncPlayUi(true));
+        vimeoPlayer.on("pause", () => {
+          setBufferingState(false);
+          syncPlayUi(true);
+        });
         vimeoPlayer.on("ended", () => {
+          setBufferingState(false);
           // Immediately pause and cover with native Kwezi end screen so Vimeo recommendations never show
           vimeoPlayer.pause().catch(() => {});
           vimeoPlayer.setCurrentTime(0).catch(() => {});
           setEndedState(true);
         });
         vimeoPlayer.on("timeupdate", (data) => {
+          setBufferingState(false);
           syncTimeUi(data.seconds, data.duration);
           // Proactively intercept 0.35s before end so Vimeo's post-roll recommendation grid never flashes
           if (!isEnded && data.duration > 2 && data.seconds >= data.duration - 0.35) {
@@ -1681,8 +1733,11 @@
           syncMuteUi(data.muted, data.volume);
         });
         vimeoPlayer.play().catch(() => {
+          setBufferingState(false);
           syncPlayUi(true);
         });
+      } else {
+        setBufferingState(false);
       }
 
       // Scrubber click & drag
@@ -1771,6 +1826,7 @@
         destroy() {
           destroyed = true;
           if (hideTimer) clearTimeout(hideTimer);
+          if (bufferCapTimer) clearTimeout(bufferCapTimer);
           if (ytTimer) clearInterval(ytTimer);
           if (ytPlayer && typeof ytPlayer.destroy === "function") {
             try {
@@ -2119,7 +2175,7 @@
     const rawCat =
       resolved && resolved.view === "films" ? resolved.category || "all" : null;
     const activeHeaderCat = rawCat === "narrative" ? "documentaries" : rawCat;
-    const isInfoActive = currentPath === "/info";
+    const isAboutActive = currentPath === "/about" || currentPath === "/info";
 
     const header = document.createElement("header");
     header.className = [
@@ -2141,7 +2197,7 @@
       </div>
       <nav class="header-categories" aria-label="Portfolio Categories">${categoriesHtml}</nav>
       <div class="header-right">
-        <a href="#/info" class="header-info-link${isInfoActive ? " is-active" : ""}"${isInfoActive ? ' aria-current="page"' : ""}>Info</a>
+        <a href="#/about" class="header-info-link${isAboutActive ? " is-active" : ""}"${isAboutActive ? ' aria-current="page"' : ""}>About</a>
       </div>
     `;
     return header;
@@ -2208,7 +2264,7 @@
     return {
       view: "default",
       meta: { sticky: true },
-      page: store.getPage(path) || store.getPage("/info"),
+      page: store.getPage(path) || store.getPage("/about"),
     };
   }
 
@@ -2648,4 +2704,37 @@
 
   window.addEventListener("hashchange", route);
   route();
+
+  /* Dismiss initial spinning Kwezi Kreativ logo preloader cleanly once fonts/first frame settle */
+  (function dismissPreloader() {
+    const preloader = document.getElementById("kweziPreloader");
+    if (!preloader) return;
+    const startTime = performance.now();
+    const minDisplayMs = 450;
+    const maxDisplayMs = 1800;
+    let dismissed = false;
+
+    function hideNow() {
+      if (dismissed) return;
+      dismissed = true;
+      preloader.classList.add("is-hidden");
+      setTimeout(() => {
+        if (preloader.parentNode) preloader.parentNode.removeChild(preloader);
+      }, 500);
+    }
+
+    function scheduleHide() {
+      const elapsed = performance.now() - startTime;
+      const remaining = Math.max(0, minDisplayMs - elapsed);
+      setTimeout(hideNow, remaining);
+    }
+
+    const hardCap = setTimeout(hideNow, maxDisplayMs);
+    const fontsReady =
+      document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(() => {
+      clearTimeout(hardCap);
+      scheduleHide();
+    });
+  })();
 })();

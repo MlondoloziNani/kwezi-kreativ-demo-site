@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kwezi Kreativ</title>
-  <meta name="description" content="Kwezi Kreativ — Film Director Luthando Sigubudu. Showreels, Music Videos, Commercials, Fashion Films &amp; Documentaries.">
+  <meta name="description" content="Kwezi Kreativ is a bespoke South African film production company led by director Luthando Sigubudu, specialising in commercials, music videos, documentaries and content creation.">
   <meta property="og:title" content="Kwezi Kreativ">
-  <meta property="og:description" content="Kwezi Kreativ — Film Director Luthando Sigubudu, Johannesburg, South Africa.">
+  <meta property="og:description" content="Fede! Straight from the ekasi, Kwezi Kreativ is a bespoke film production company specialising in commercials, music videos, documentaries and content creation led by Luthando Sigubudu.">
   <meta property="og:image" content="assets/kwezi-hero-bg.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/kwezi-circular-badge.svg">
@@ -17,11 +17,77 @@
   <link href="https://fonts.cdnfonts.com/css/druk-wide-trial" rel="stylesheet">
   <link href="https://fonts.cdnfonts.com/css/druk-wide-bold" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700;1,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app.css?v=36">
+  <style>
+    #kweziPreloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111317;
+      color: #F5F5F5;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+    }
+    #kweziPreloader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #kweziPreloader .kwezi-preloader-svg {
+      width: 96px;
+      height: 96px;
+      display: block;
+      animation: kweziPreloaderSpin 3s linear infinite, kweziPreloaderPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes kweziPreloaderSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes kweziPreloaderPulse {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #kweziPreloader .kwezi-preloader-svg {
+        animation: kweziPreloaderPulse 2.4s ease-in-out infinite;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="app.css?v=38">
 </head>
 <body>
+  <div id="kweziPreloader" role="status" aria-label="Loading Kwezi Kreativ">
+    <svg class="kwezi-preloader-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <path id="kweziPreloaderRing" d="M 60,200 A 140,140 0 1,1 60,200.1" fill="none" />
+      </defs>
+      <g fill="currentColor" font-family="'Druk Wide Trial', 'Druk Wide Bold', 'Druk Wide', 'Montserrat', sans-serif" font-weight="900" font-size="40" dominant-baseline="central">
+        <text letter-spacing="8">
+          <textPath href="#kweziPreloaderRing" startOffset="25%" text-anchor="middle">KWEZI</textPath>
+        </text>
+        <text letter-spacing="4">
+          <textPath href="#kweziPreloaderRing" startOffset="75%" text-anchor="middle">KREATIV</textPath>
+        </text>
+      </g>
+      <g stroke="currentColor" stroke-width="11" stroke-linecap="butt">
+        <g transform="translate(60, 200)">
+          <line x1="0" y1="-19" x2="0" y2="19" />
+          <line x1="-16.5" y1="-9.5" x2="16.5" y2="9.5" />
+          <line x1="-16.5" y1="9.5" x2="16.5" y2="-9.5" />
+        </g>
+        <g transform="translate(340, 200)">
+          <line x1="0" y1="-19" x2="0" y2="19" />
+          <line x1="-16.5" y1="-9.5" x2="16.5" y2="9.5" />
+          <line x1="-16.5" y1="9.5" x2="16.5" y2="-9.5" />
+        </g>
+      </g>
+    </svg>
+  </div>
   <div id="app"></div>
   <script src="https://player.vimeo.com/api/player.js"></script>
-  <script src="app.js?v=36"></script>
+  <script src="app.js?v=38"></script>
 </body>
 </html>

@@ -930,6 +930,47 @@ main.view-project .player {
   opacity: 0;
 }
 
+/* Spinning Kwezi Kreativ Logo Loader inside Cinema Player (while video initializes or buffers) */
+.kwezi-cinema-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 12, 14, 0.45);
+  color: var(--text-primary);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.kwezi-cinema-loader .kwezi-logo-svg {
+  width: 7.6rem;
+  height: 7.6rem;
+  display: block;
+  animation: kweziCinemaLogoSpin 2.8s linear infinite;
+}
+
+.kwezi-cinema-shell.is-buffering:not(.is-ended) .kwezi-cinema-loader {
+  opacity: 1;
+}
+
+.kwezi-cinema-shell.is-buffering .kwezi-cinema-center-play {
+  opacity: 0;
+}
+
+@keyframes kweziCinemaLogoSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kwezi-cinema-loader .kwezi-logo-svg {
+    animation: none;
+  }
+}
+
 /* Clean Kwezi External Screening Stage (for YouTube videos with owner embedding disabled) */
 .kwezi-external-stage {
   position: relative;
@@ -1386,6 +1427,29 @@ main.view-default {
   text-align: center;
 }
 
+.info-bio-section {
+  max-width: 82rem;
+  margin: 0 auto 5.2rem auto;
+  padding: 0 1.2rem;
+}
+
+.info-bio-section > .info-eyebrow {
+  margin-bottom: 2.2rem;
+}
+
+.info-bio-lead,
+.info-bio-copy {
+  font: 500 1.08rem/1.9 var(--ffbrand);
+  letter-spacing: 0.015em;
+  color: rgba(245, 245, 245, 0.92);
+  margin: 0 auto;
+}
+
+.info-bio-copy {
+  margin-top: 1.8rem;
+  color: rgba(245, 245, 245, 0.80);
+}
+
 .info-team-section > .info-eyebrow {
   margin-bottom: 3.6rem;
 }
@@ -1590,6 +1654,17 @@ main.view-default {
   .info-content .info-member-role,
   .info-meta-block p {
     font-size: 1.2rem;
+  }
+
+  .info-bio-section {
+    margin-bottom: 6rem;
+    padding: 0 2.4rem;
+  }
+
+  .info-bio-lead,
+  .info-bio-copy {
+    font-size: 1.2rem;
+    line-height: 1.95;
   }
 
   .info-content .info-member-social {
